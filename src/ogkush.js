@@ -12801,6 +12801,7 @@ class OGInfinity {
         toFormatedNumber(OGIData.json.flying.deuterium, null, true)
       )
     );
+    let locks = createDOM("div", { class: "ogl-res" });
     let flyingSum = createDOM("div", { class: "smallplanet smaller ogl-summary" });
     flyingSum.appendChild(
       createDOM("div", { class: "ogl-sum-symbol" }).appendChild(createDOM("span", { class: "icon_movement" }))
@@ -12813,6 +12814,38 @@ class OGInfinity {
     let mSumM = 0,
       cSumM = 0,
       dSumM = 0;
+    flyingSum.appendChild(
+      createDOM("div", { class: "ogl-sum-symbol" }).appendChild(createDOM("span", { class: "ogl-lock" }))
+        .parentElement
+    );
+        
+    flyingSum.appendChild(locks);
+
+    let sumNeeds = needsUtil.getNeedsSum();
+
+    // Update lock sums
+    locks.appendChild(
+      createDOM(
+        "span",
+        { class: "tooltip ogl-metal", "data-title": toFormatedNumber(sumNeeds[0], 0) },
+        toFormatedNumber(sumNeeds[0], null, true)
+      )
+    );
+    locks.appendChild(
+      createDOM(
+        "span",
+        { class: "tooltip ogl-crystal", "data-title": toFormatedNumber(sumNeeds[1], 0) },
+        toFormatedNumber(sumNeeds[1], null, true)
+      )
+    );
+    locks.appendChild(
+      createDOM(
+        "span",
+        { class: "tooltip ogl-deut", "data-title": toFormatedNumber(sumNeeds[2], 0) },
+        toFormatedNumber(sumNeeds[2], null, true)
+      )
+    );
+
     OGIData.empire.forEach((elem) => {
       if (!elem) return;
       let planet = list.querySelector(`div[id=planet-${elem.id}]`);

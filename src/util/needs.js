@@ -117,6 +117,8 @@ export function lock(coords, isMoon, needed) {
   append(coords, isMoon, needed);
 
   displayLocks(planet, isMoon);
+
+  updateLockSum();
 }
 
 export function displayLocksByCoords(coords, isMoon) {
@@ -139,7 +141,6 @@ function displayLocks(planet, isMoon) {
   if (!element) return;
 
   const planetNeeds = needs[planetId];
-
   const selector = isMoon ? ".ogl-moonLock" : ":not(.ogl-moonLock)";
 
   element.querySelectorAll(`.ogl-sideLock${selector}`).forEach((e) => e.remove());
@@ -192,9 +193,12 @@ function displayLocks(planet, isMoon) {
 
     deleteAllEmpty.addEventListener("click", () => {
       deleteAll((missing) => Object.values(missing).reduce((total, resource) => total + resource, 0) !== 0);
+      updateLockSum();
+
     });
     deleteAllFilled.addEventListener("click", () => {
       deleteAll((missing) => Object.values(missing).reduce((total, resource) => total + resource, 0) === 0);
+      updateLockSum();
     });
   }
 }
@@ -248,6 +252,8 @@ function createLockIcon(planet, isMoon) {
     if (!document.querySelector("#planetList .ogl-sideLock")) {
       sidePlanetDiv.querySelectorAll("button.ogl-sideLockRemove").forEach((button) => button.remove());
     }
+
+    updateLockSum();
   });
 
   btn.addEventListener("mouseover", () => {
@@ -280,3 +286,51 @@ function getPlanetByCoords(coords) {
 
   return null;
 }
+
+export function getNeedsSum() {
+   let mSumLock = 0,
+       cSumLock = 0,
+       dSumLock = 0;
+
+   for (const key in needs) {
+        const need = needs[key];
+        const needPlanet = getNeedsByCoords(needs[key].coords, false);
+        const needMoon = getNeedsByCoords(needs[key].coords, true);
+
+        if (needPlanet) {
+          mSumLock += needPlanet.metal;
+          cSumLock += needPlanet.crystal;
+          dSumLock += needPlanet.deuterium;
+        }
+        
+        if (needMoon) {
+          mSumLock += needMoon.metal;
+          cSumLock += needMoon.crystal;
+          dSumLock += needMoon.deuterium;
+        }
+  }
+  
+  return [mSumLock, cSumLock, dSumLock];
+}
+
+ export function updateLockSum() {
+    let updatedNeeds = getNeedsSum();
+    let sumNodes = document.querySelectorAll(".ogl-summary");
+    let lockNodes = sumNodes[1].querySelectorAll(".ogl-res");
+    
+    let metalRess = lockNodes[1].querySelector(".ogl-metal");
+    let crystalRess = lockNodes[1].querySelector(".ogl-crystal");
+    let deutRess = lockNodes[1].querySelector(".ogl-deut");
+    if (metalRess) {
+      metalRess.textContent = toFormattedNumber(updatedNeeds[0], null, true);
+      metalRess.setAttribute("data-title", toFormattedNumber(updatedNeeds[0]));
+    }
+    if (crystalRess) {
+      crystalRess.textContent = toFormattedNumber(updatedNeeds[1], null, true);
+      crystalRess.setAttribute("data-title", toFormattedNumber(updatedNeeds[1]));
+    }
+    if (deutRess) {
+      deutRess.textContent = toFormattedNumber(updatedNeeds[2], null, true);
+      deutRess.setAttribute("data-title", toFormattedNumber(updatedNeeds[2]));
+    }
+  }
